@@ -1,0 +1,43 @@
+# ==============================================================================
+# FortiAPI Security Policy Configuration
+# Developed and Maintained by MOATAZQ24
+# ==============================================================================
+
+# Global Environment Settings
+global:
+  environment: "production"
+  # Default action for suspicious requests: monitor, block, or challenge
+  default_action: "monitor"
+  log_level: "DEBUG"
+
+# Granular API Protection Rules
+api_protection:
+  - name: "User-Authentication-API"
+    path: "/v1/auth/*"
+    methods: ["POST"]
+    rate_limit: "5r/m"         # 5 requests per minute
+    jwt_required: true         # Enforce JWT validation
+    schema_validation: true    # Enforce OpenAPI schema compliance
+
+  - name: "Public-Product-Catalog"
+    path: "/v1/products/*"
+    methods: ["GET"]
+    rate_limit: "100r/s"       # 100 requests per second
+    bot_check: "strict"        # Enable aggressive bot detection
+
+# Bot Management Heuristics
+bot_management:
+  fingerprinting_enabled: true
+  # Verification method: captcha, js-challenge, or block
+  challenge_type: "captcha"
+  blacklisted_user_agents:
+    - "bad-bot-agent-v1"
+    - "malicious-scraper-v2"
+  whitelisted_ips:
+    - "66.249.64.0/19"         # Googlebot IP range
+
+# Rate Limiting Profiles
+rate_limits:
+  standard: "1000r/m"
+  strict: "10r/m"
+  burst: 50                    # Maximum allowed request burst

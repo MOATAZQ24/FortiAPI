@@ -1,0 +1,31 @@
+# FortiAPI Security Stack - Orchestrated by MOATAZQ24
+version: '3.8'
+
+services:
+  forti-console:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.console
+    container_name: forti_console_moatazq24
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../config:/app/config
+      - ../src:/app/src
+    networks:
+      - forti-net
+
+  forti-proxy:
+    image: envoyproxy/envoy:v1.28.0
+    container_name: forti_edge_proxy
+    ports:
+      - "80:10000"
+      - "443:10001"
+    volumes:
+      - ./envoy-config.yaml:/etc/envoy/envoy.yaml
+    networks:
+      - forti-net
+
+networks:
+  forti-net:
+    driver: bridge

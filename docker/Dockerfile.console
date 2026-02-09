@@ -1,0 +1,35 @@
+# ==============================================================================
+# Dockerfile for FortiAPI Console Service
+# Maintained by MOATAZQ24
+# ==============================================================================
+
+# Use a slim Python base image for smaller footprint
+FROM python:3.11-slim
+
+# Set metadata for the Docker image
+LABEL maintainer="MOATAZQ24 <your-email@example.com>"
+LABEL project="FortiAPI"
+LABEL version="1.0.0"
+LABEL description="Container for FortiAPI management console and API."
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy requirements file and install Python dependencies
+# Using --no-cache-dir to reduce image size
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the entire project directory into the container
+# This includes src/, api/, config/, scripts/, etc.
+COPY . .
+
+# Set environment variables for Python to ensure logs are flushed immediately
+ENV PYTHONUNBUFFERED=1
+
+# Expose the port on which the FastAPI application will run
+EXPOSE 8000
+
+# Command to run the FastAPI application using Uvicorn
+# The application is defined in api/console.py and served on 0.0.0.0:8000
+CMD ["uvicorn", "api.console:app", "--host", "0.0.0.0", "--port", "8000"]
